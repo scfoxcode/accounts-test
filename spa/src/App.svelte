@@ -85,8 +85,8 @@
             newly_queried_transactions.push(...account.transactions);
         }
 
-        newly_queried_transactions.sort((a, b) => b.time_stamp - a.time_stamp);
         transactions.push(...newly_queried_transactions);
+        transactions.sort((a, b) => b.time_stamp - a.time_stamp);
     };
 
 
