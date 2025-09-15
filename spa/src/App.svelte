@@ -11,7 +11,7 @@ import Transaction from "./Transaction.svelte"
    
     let transactions = $state([]);
 
-    let filter: QueryFilter = $state({
+    let filter_state: QueryFilter = $state({
         limit: 3,
         timestamp_max: 0,
     });
@@ -44,8 +44,8 @@ import Transaction from "./Transaction.svelte"
 
         // Minus -1 index beware 
         const last = response.transactions[response.transactions.length-1];
-        filter.timestamp_max = last.time_stamp;
-        console.log("Filter = ", filter);
+        filter_state.timestamp_max = last.time_stamp;
+        console.log("Filter = ", filter_state.timestamp_max, last.time_stamp);
 
         transactions.push(...response.transactions);
     };
@@ -55,16 +55,24 @@ import Transaction from "./Transaction.svelte"
 
 <main>
     <h1>Transactions</h1>
-    <ol>
+    <ol class="transactions_list">
+        <span>T_ID</span>
+        <span>Amount</span>
+        <span>Timestamp</span>
+        <span>Debit Id</span>
+        <span>Credit Id</span>
+        
        {#each transactions as transaction}
         <Transaction
             id={transaction.id}
-            timestamp={transaction.timestamp}
             amount={transaction.amount}
+            timestamp={transaction.time_stamp}
+            debit_account_id={transaction.debit_account_id}
+            credit_account_id={transaction.credit_account_id}
         /> 
     {/each}
     </ol>
-    <button onclick={() => fetch_more(filter)}>Load more</button>
+    <button onclick={() => fetch_more(filter_state)}>Load more</button>
 </main>
 
 <style>

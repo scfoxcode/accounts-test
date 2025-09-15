@@ -25,7 +25,6 @@ a:hover {
 body {
   margin: 0;
   display: flex;
-  place-items: center;
   min-width: 320px;
   min-height: 100vh;
 }
@@ -76,4 +75,23 @@ button:focus-visible {
   button {
     background-color: #f9f9f9;
   }
+}
+
+.transactions_list {
+    /*
+     * Quick and dirty just to make it readable. Would have preffered to keep semantic li 
+    */
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    grid-template-rows: auto;
+    text-align: left;
+    gap: 10px 30px;
+
+    & > span {
+        font-size: 1.2rem;
+        font-weight: 700;
+    }
+
+    li {
+    }
 }
