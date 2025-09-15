@@ -14,8 +14,6 @@ app.use(cors({
 }));
 
 app.post('/transactions', (req, res) => {
-    //req.body.filter
-    console.log("BODY", req.body);
     const account_id = req.body.account_id;
     const filter: QueryFilter = req.body.filter;
 
