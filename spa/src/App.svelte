@@ -65,16 +65,23 @@
     }
 
     const fetch_more = async () => {
-        let unfinished_filters = query_filters.filter((qf) => qf.has_more);
-        
+        // Expensive, but I don't know svelte well enough yet to deal with the 
+        // complex reactivity involved, popping items from the front of deeply nested
+        // lists in state. Hoping we care more about the idea of the algorithm itself here :)
+        let state = structuredClone($state.snapshot(query_filters));
 
-        // I don't know if my state updates will finish by after this line, new to svelte
-        const newly_queried = await Promise.all(
-            unfinished_filters.map((qf) => fetch_for_account(qf))
+        let unfinished_filters = state.filter((qf) => 
+            qf.has_more &&
+            qf.transactions.length < query_limit // only need to get more when under limit
         );
 
-        // After this has updated, we need to trigger
-        // looping over all accounts, poping front until limit
+        // Populate the lists for accounts that require more transactions fetching 
+        await Promise.all(unfinished_filters.map((qf) => fetch_for_account(qf)));
+
+        // Loop over our data for each account, each time selecting the
+        // transaction with the largest timestamp across all accounts,
+        // popping it from the front of the list, and repeating until we have
+        // the limit value, or there are no more transactions available for any account
         let count = 0;
         let done = false;
 
@@ -82,12 +89,12 @@
             // Look at the data for each account 
             let largest_index = 0;
             let largest_timestamp = -1;
-            for (let i=0; i<query_filters.length; i++) {
-                let entry = query_filters[i];
+            for (let i=0; i<state.length; i++) {
+                let account = state[i];
                 
-                if (entry.transactions[0]) {
-                    if (entry.transactions[0].time_stamp > largest_timestamp) {
-                        largest_timestamp = entry.transactions[0].time_stamp;
+                if (account.transactions[0]) {
+                    if (account.transactions[0].time_stamp > largest_timestamp) {
+                        largest_timestamp = account.transactions[0].time_stamp;
                         largest_index = i;
                     }
                 }
@@ -96,18 +103,24 @@
             // We found a transaction to make visible
             if (largest_timestamp !== -1) {
                 visible_transactions.push(
-                    // Quick and dirty clone 
-                    JSON.parse(JSON.stringify(query_filters[largest_index].transactions[0]))
-                )
+                    structuredClone((state[largest_index].transactions[0]))
+                );
+
+                state[largest_index].transactions.shift(); // pop first element
 
                 count += 1;
+
                 if (count >= query_limit) {
                     done = true; // We have popped enough from the stack
                 }
+
             } else {
-                done = true;
+                done = true; // no more transactions available
             }
         }
+
+        // Replace the state
+        query_filters = state;
     };
 
 
