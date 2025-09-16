@@ -60,8 +60,6 @@
         } else {
             account_info.has_more = false;
         }
-
-        //return response.transactions;
     }
 
     const fetch_more = async () => {
